@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="NexaBank logo">
+  <defs>
+    <linearGradient id="nexaGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b6fb8"/>
+      <stop offset="100%" stop-color="#0a9396"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(12,12)">
+    <rect x="0" y="0" width="72" height="72" rx="16" fill="url(#nexaGrad)"/>
+    <g fill="#ffffff">
+      <rect x="16" y="40" width="6" height="18"/>
+      <rect x="27" y="34" width="6" height="24"/>
+      <rect x="38" y="28" width="6" height="30"/>
+      <rect x="49" y="22" width="6" height="36"/>
+      <polygon points="14,30 38,14 60,30 60,34 38,18 14,34"/>
+    </g>
+  </g>
+  <g transform="translate(100,0)" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="0" y="46" font-size="34" font-weight="700" fill="#0b3d59">Nexa<tspan fill="#0a9396">Bank</tspan></text>
+    <text x="2" y="70" font-size="14" font-weight="500" fill="#5b7488" letter-spacing="1.5">YOUR TRUSTED PARTNER</text>
+  </g>
+</svg>
