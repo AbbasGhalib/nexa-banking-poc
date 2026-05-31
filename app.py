@@ -61,8 +61,9 @@ def init_state() -> None:
         }
     if "session_stage" not in st.session_state:
         st.session_state.session_stage = "greeting"
-    if "processed_upload_ids" not in st.session_state:
-        st.session_state.processed_upload_ids = set()
+    # Bumped after each send to reset the file_uploader widget.
+    if "uploader_key" not in st.session_state:
+        st.session_state.uploader_key = 0
     # Input-locking / loader control.
     if "processing" not in st.session_state:
         st.session_state.processing = False
@@ -295,15 +296,31 @@ def main() -> None:
     busy = st.session_state.processing
 
     # Inputs are disabled while a document/message is being processed so the
-    # customer can't queue conflicting actions mid-read.
+    # customer can't queue conflicting actions mid-read. Files are only staged
+    # here — nothing is read until the customer presses "Send".
     uploaded = st.file_uploader(
         "Attach document(s)",
         type=["pdf", "jpg", "jpeg", "png"],
         accept_multiple_files=True,
-        key="doc_uploader",
+        key=f"doc_uploader_{st.session_state.uploader_key}",
         label_visibility="collapsed",
         disabled=busy,
     )
+
+    # Staged-files preview + an explicit Send button so the customer can add as
+    # many documents as they like before reading begins.
+    send_clicked = False
+    if uploaded and not busy:
+        count = len(uploaded)
+        noun = "document" if count == 1 else "documents"
+        names = ", ".join(f"`{f.name}`" for f in uploaded)
+        st.caption(f"📎 {count} {noun} ready to send: {names}")
+        send_clicked = st.button(
+            f"Send {noun}",
+            type="primary",
+            use_container_width=True,
+        )
+
     prompt = st.chat_input(
         "Nexa is reading… please wait" if busy else "Type your message…",
         disabled=busy,
@@ -323,23 +340,17 @@ def main() -> None:
         st.rerun()
         return
 
-    # Trigger phase: queue new work, lock the UI, and rerun to show the loader.
-    if uploaded:
-        new_files = [
-            f
-            for f in uploaded
-            if f"{f.name}-{f.size}" not in st.session_state.processed_upload_ids
-        ]
-        if new_files:
-            for f in new_files:
-                st.session_state.processed_upload_ids.add(f"{f.name}-{f.size}")
-            names = ", ".join(f"**{f.name}**" for f in new_files)
-            st.session_state.messages.append(
-                {"role": "user", "content": f"📎 Uploaded: {names}"}
-            )
-            st.session_state.pending_uploads = new_files
-            st.session_state.processing = True
-            st.rerun()
+    # Trigger phase: queue work, lock the UI, and rerun to show the loader.
+    if send_clicked and uploaded:
+        names = ", ".join(f"**{f.name}**" for f in uploaded)
+        st.session_state.messages.append(
+            {"role": "user", "content": f"📎 Uploaded: {names}"}
+        )
+        st.session_state.pending_uploads = list(uploaded)
+        st.session_state.processing = True
+        # Reset the uploader so the staged files clear after sending.
+        st.session_state.uploader_key += 1
+        st.rerun()
 
     if prompt:
         st.session_state.messages.append({"role": "user", "content": prompt})
